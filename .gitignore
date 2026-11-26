@@ -1,0 +1,29 @@
+# Material de estudio y notas locales
+CLAUDE.md
+LoFiGen_estudio.pdf
+estudio/
+
+# Respaldos y notebook abandonado
+NoteBook_backup/
+NoteBook/LoFiGroove.ipynb
+
+# Modelos de melodia: pesan 175 MB (GitHub acepta max 100 MB). Viven en Google Drive;
+# la app usa app/weights/*.bin
+models/model_final.keras
+models/model_final01.keras
+models/model_piano.keras
+models/model_piano01.keras
+
+# Imagenes sueltas
+/*.jpg
+/*.jpeg
+/*.png
+
+# Sistema
+desktop.ini
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc

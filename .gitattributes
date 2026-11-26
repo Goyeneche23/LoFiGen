@@ -1,0 +1,5 @@
+*.bin binary
+*.keras binary
+*.pkl binary
+*.mid binary
+*.ipynb text eol=lf

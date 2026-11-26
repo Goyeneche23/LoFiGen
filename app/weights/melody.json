@@ -1,0 +1,48 @@
+{
+ "vocab": 388,
+ "units": 1024,
+ "dtype": "float16",
+ "tensors": {
+  "in1": {
+   "shape": [
+    388,
+    4096
+   ],
+   "offset": 0
+  },
+  "r1": {
+   "shape": [
+    1024,
+    4096
+   ],
+   "offset": 1589248
+  },
+  "k2r2": {
+   "shape": [
+    2048,
+    4096
+   ],
+   "offset": 5783552
+  },
+  "b2": {
+   "shape": [
+    4096
+   ],
+   "offset": 14172160
+  },
+  "dw": {
+   "shape": [
+    1024,
+    388
+   ],
+   "offset": 14176256
+  },
+  "db": {
+   "shape": [
+    388
+   ],
+   "offset": 14573568
+  }
+ },
+ "source": "model_final01.keras"
+}

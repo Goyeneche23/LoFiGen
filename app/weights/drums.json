@@ -1,0 +1,48 @@
+{
+ "vocab": 16,
+ "units": 128,
+ "dtype": "float16",
+ "tensors": {
+  "in1": {
+   "shape": [
+    16,
+    512
+   ],
+   "offset": 0
+  },
+  "r1": {
+   "shape": [
+    128,
+    512
+   ],
+   "offset": 8192
+  },
+  "k2r2": {
+   "shape": [
+    256,
+    512
+   ],
+   "offset": 73728
+  },
+  "b2": {
+   "shape": [
+    512
+   ],
+   "offset": 204800
+  },
+  "dw": {
+   "shape": [
+    128,
+    16
+   ],
+   "offset": 205312
+  },
+  "db": {
+   "shape": [
+    16
+   ],
+   "offset": 207360
+  }
+ },
+ "source": "model_drums01.keras"
+}
