@@ -4,21 +4,30 @@ import { generarCancion } from './generator.js';
 
 let melody = null, drums = null, cancelado = false;
 
-async function fetchConProgreso(url, nombre) {
+// Bytes reales del .bin segun el manifiesto: (numero de pesos) x 2 bytes (float16)
+const bytesEsperados = (m) => 2 * Object.values(m.tensors).reduce((a, t) => a + t.shape.reduce((x, y) => x * y, 1), 0);
+
+async function fetchConProgreso(url, nombre, esperado) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`No se pudo cargar ${url} (${res.status})`);
-  const total = +res.headers.get('content-length') || 0;
-  if (!res.body || !total) return res.arrayBuffer();
+  // Ojo: GitHub Pages manda el archivo comprimido (gzip), asi que content-length es el tamano
+  // comprimido. Por eso el total sale del manifiesto y los pedazos se juntan sin asumir un tamano fijo.
+  const total = esperado || +res.headers.get('content-length') || 0;
+  if (!res.body) return res.arrayBuffer();
   const reader = res.body.getReader();
-  const buf = new Uint8Array(total);
+  const chunks = [];
   let got = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    buf.set(value, got);
+    chunks.push(value);
     got += value.length;
-    postMessage({ type: 'loading', name: nombre, got, total });
+    postMessage({ type: 'loading', name: nombre, got: Math.min(got, total), total });
   }
+  const buf = new Uint8Array(got);
+  let o = 0;
+  for (const c of chunks) { buf.set(c, o); o += c.length; }
+  if (esperado && got !== esperado) throw new Error(`${nombre}: llegaron ${got} bytes, se esperaban ${esperado}`);
   return buf.buffer;
 }
 
@@ -28,8 +37,8 @@ async function cargar(base) {
     fetch(`${base}/drums.json`).then((r) => r.json()),
   ]);
   const [mb, db] = await Promise.all([
-    fetchConProgreso(`${base}/melody.bin`, 'melodia'),
-    fetchConProgreso(`${base}/drums.bin`, 'bateria'),
+    fetchConProgreso(`${base}/melody.bin`, 'melodia', bytesEsperados(mj)),
+    fetchConProgreso(`${base}/drums.bin`, 'bateria', bytesEsperados(dj)),
   ]);
   melody = new LSTMModel(mj, mb);
   drums = new LSTMModel(dj, db);

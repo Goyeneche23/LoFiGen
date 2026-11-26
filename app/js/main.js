@@ -123,6 +123,7 @@ const loadProg = {};
 worker.onmessage = async (e) => {
   const m = e.data;
   if (m.type === 'loading') {
+    if (loadProg.error) return;   // si ya hubo error, que el progreso no lo tape
     loadProg[m.name] = [m.got, m.total];
     const got = Object.values(loadProg).reduce((a, [g]) => a + g, 0), tot = Object.values(loadProg).reduce((a, [, t]) => a + t, 0);
     status(`Cargando modelos… ${(got / 1e6).toFixed(1)} / ${(tot / 1e6).toFixed(1)} MB`, 'load');
@@ -133,7 +134,7 @@ worker.onmessage = async (e) => {
   } else if (m.type === 'progress') onProgress(m);
   else if (m.type === 'done') await onDone(m.song);
   else if (m.type === 'cancelled') { endBusy(); $('#eta').textContent = 'Generación cancelada'; setStep(-1); }
-  else if (m.type === 'error') { endBusy(); status(`Error: ${m.message}`, 'error'); }
+  else if (m.type === 'error') { if (!loaded) loadProg.error = true; endBusy(); status(`Error: ${m.message}`, 'error'); }
 };
 worker.onerror = (e) => status(`Error en el worker: ${e.message || 'revisa la consola'}`, 'error');
 worker.postMessage({ type: 'load', base: new URL('../weights', import.meta.url).href });
